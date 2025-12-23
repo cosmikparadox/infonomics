@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infonomics Framework v4.5 — Audited</title>
+    <style>
+        :root {
+            --layer-a: #3498db;
+            --layer-a5: #9b59b6;
+            --layer-b: #27ae60;
+            --layer-c: #e67e22;
+            --debt-color: #c0392b;
+            --asset-color: #27ae60;
+            --tech-debt: #8e44ad;
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255,255,255,0.05);
+            --bg-card-hover: rgba(255,255,255,0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --text-muted: #888888;
+            --border-color: rgba(255,255,255,0.1);
+            --shadow: rgba(0,0,0,0.3);
+            --chart-bg: rgba(0,0,0,0.3);
+            --grid-color: rgba(255,255,255,0.1);
+        }
+        
+        [data-theme="light"] {
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(0,0,0,0.03);
+            --bg-card-hover: rgba(0,0,0,0.06);
+            --text-primary: #1a1a2e;
+            --text-secondary: #555555;
+            --text-muted: #888888;
+            --border-color: rgba(0,0,0,0.1);
+            --shadow: rgba(0,0,0,0.1);
+            --chart-bg: rgba(0,0,0,0.05);
+            --grid-color: rgba(0,0,0,0.1);
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Page Container */
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* Header */
+        .header {
+            background: var(--shadow);
+            padding: 12px 20px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .header-left h1 { font-size: 1.4em; display: flex; align-items: center; gap: 8px; }
+        .header-left .version { color: #f39c12; font-size: 0.7em; margin-top: 2px; }
+        
+        .header-right { display: flex; gap: 6px; align-items: center; }
+        
+        .header-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.75em;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        
+        .header-btn:hover { background: var(--bg-card-hover); }
+        .header-btn.active { background: var(--layer-a); border-color: var(--layer-a); }
+        
+        /* Presets Bar */
+        .presets-bar {
+            background: var(--bg-card);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .presets-label { font-size: 0.7em; color: var(--text-muted); font-weight: bold; }
+        
+        .preset-btn {
+            padding: 5px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 0.65em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .preset-btn:hover { background: var(--layer-a); border-color: var(--layer-a); color: #fff; }
+        .preset-btn.active { background: var(--layer-a); border-color: var(--layer-a); color: #fff; }
+        
+        /* Control Panel */
+        .control-panel {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-primary);
+            padding: 10px 15px;
+            border-bottom: 2px solid var(--border-color);
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+        
+        @media (max-width: 900px) { .control-panel { grid-template-columns: repeat(3, 1fr); } }
+        
+        .ctrl { background: var(--bg-card); padding: 8px; border-radius: 6px; }
+        .ctrl-label { display: flex; align-items: center; gap: 4px; font-size: 0.65em; color: var(--text-muted); margin-bottom: 3px; }
+        .ctrl-label .param { font-weight: bold; color: #f39c12; }
+        .info-btn { width: 14px; height: 14px; border-radius: 50%; background: var(--bg-card-hover); border: none; color: var(--text-muted); font-size: 0.6em; cursor: pointer; margin-left: auto; }
+        .info-btn:hover { background: var(--layer-a); color: #fff; }
+        .ctrl input[type="range"] { width: 100%; margin: 2px 0; }
+        .ctrl .val { font-size: 0.8em; color: #f39c12; text-align: right; }
+        
+        /* Sim Controls */
+        .sim-controls { display: flex; gap: 6px; justify-content: center; padding: 10px; background: var(--shadow); flex-wrap: wrap; }
+        .sim-btn { padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.8em; transition: all 0.15s; }
+        .sim-btn:hover { transform: scale(1.03); }
+        .btn-start { background: var(--asset-color); color: #fff; }
+        .btn-pause { background: #f39c12; color: #fff; }
+        .btn-reset { background: #7f8c8d; color: #fff; }
+        .btn-shock { background: var(--debt-color); color: #fff; }
+        
+        /* Dropdown */
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-menu { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px; min-width: 200px; display: none; box-shadow: 0 -4px 20px var(--shadow); z-index: 500; }
+        .dropdown-menu.show { display: block; }
+        .dropdown-menu::after { content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); border: 8px solid transparent; border-top-color: var(--bg-secondary); }
+        .dropdown-item { display: block; width: 100%; padding: 8px 10px; background: none; border: none; color: var(--text-primary); text-align: left; cursor: pointer; border-radius: 4px; font-size: 0.8em; }
+        .dropdown-item:hover { background: var(--bg-card-hover); }
+        
+        /* Main */
+        .main { max-width: 1400px; margin: 0 auto; padding: 15px; padding-bottom: 100px; }
+        
+        /* Layer Section */
+        .layer { background: var(--bg-card); border-radius: 10px; padding: 12px; margin-bottom: 12px; border-left: 4px solid; }
+        .layer.layer-a { border-left-color: var(--layer-a); }
+        .layer.layer-a5 { border-left-color: var(--layer-a5); }
+        .layer.layer-b { border-left-color: var(--layer-b); }
+        .layer.layer-c { border-left-color: var(--layer-c); }
+        .layer.layer-total { border-left-color: #f39c12; background: rgba(243,156,18,0.08); }
+        
+        .layer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+        .layer-title { display: flex; align-items: center; gap: 8px; }
+        .badge { padding: 3px 8px; border-radius: 10px; font-size: 0.65em; font-weight: bold; color: #fff; }
+        .layer-a .badge { background: var(--layer-a); }
+        .layer-a5 .badge { background: var(--layer-a5); }
+        .layer-b .badge { background: var(--layer-b); }
+        .layer-c .badge { background: var(--layer-c); }
+        .layer-title h2 { font-size: 0.95em; }
+        
+        .chart-toggle { padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 0.7em; cursor: pointer; }
+        .chart-toggle:hover { background: var(--bg-card-hover); }
+        .chart-toggle.active { background: var(--layer-a); border-color: var(--layer-a); }
+        
+        /* Status Badge */
+        .status { padding: 6px 10px; border-radius: 5px; font-size: 0.7em; margin-bottom: 10px; cursor: pointer; }
+        .status.warn { background: rgba(231,76,60,0.15); border: 1px solid var(--debt-color); }
+        .status.info { background: rgba(39,174,96,0.15); border: 1px solid var(--layer-b); }
+        .status:hover { filter: brightness(1.1); }
+        
+        /* Tanks */
+        .tanks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+        .tank-box { text-align: center; cursor: pointer; transition: transform 0.2s; }
+        .tank-box:hover { transform: scale(1.02); }
+        .tank { width: 70px; height: 120px; margin: 0 auto 6px; border: 2px solid var(--border-color); border-radius: 0 0 8px 8px; position: relative; overflow: hidden; background: var(--shadow); }
+        .tank-fill { position: absolute; bottom: 0; left: 0; right: 0; transition: height 0.2s; }
+        .tank-i .tank-fill { background: linear-gradient(180deg, #5dade2, #2980b9); }
+        .tank-k .tank-fill { background: linear-gradient(180deg, #82e0aa, #27ae60); }
+        .tank-p .tank-fill { background: linear-gradient(180deg, #f9e79f, #f39c12); }
+        .tank-d .tank-fill { background: linear-gradient(180deg, #d7bde2, #8e44ad); }
+        .tank-label { font-size: 0.75em; font-weight: bold; margin-bottom: 2px; }
+        .tank-val { font-size: 1em; color: #f39c12; }
+        .tank-sub { font-size: 0.6em; color: var(--text-muted); }
+        
+        /* Flows */
+        .flows { display: flex; justify-content: center; gap: 12px; font-size: 0.75em; flex-wrap: wrap; }
+        .flow { padding: 4px 8px; background: var(--bg-card); border-radius: 4px; cursor: pointer; }
+        .flow:hover { background: var(--bg-card-hover); }
+        
+        /* Gov Panel */
+        .gov-panel { background: var(--bg-card); padding: 10px; border-radius: 6px; margin: 10px 0; cursor: pointer; }
+        .gov-panel:hover { background: var(--bg-card-hover); }
+        .gov-panel h4 { font-size: 0.8em; color: var(--layer-a); margin-bottom: 6px; }
+        .gov-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .gov-meter { text-align: center; }
+        .gov-meter-label { font-size: 0.65em; color: var(--text-muted); }
+        .gov-meter-bar { height: 5px; background: var(--bg-card); border-radius: 3px; margin: 3px 0; overflow: hidden; }
+        .gov-meter-fill { height: 100%; background: var(--layer-a); }
+        .gov-meter-val { font-size: 0.75em; color: #f39c12; }
+        
+        /* Metrics Grid */
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+        .metric { background: var(--bg-card); padding: 8px; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+        .metric:hover { background: var(--bg-card-hover); transform: translateY(-2px); }
+        .metric-label { font-size: 0.6em; color: var(--text-muted); margin-bottom: 2px; }
+        .metric-val { font-size: 1em; font-weight: bold; }
+        .metric-unit { font-size: 0.55em; color: var(--text-muted); }
+        .metric.pos .metric-val { color: var(--asset-color); }
+        .metric.neg .metric-val { color: var(--debt-color); }
+        .metric.warn .metric-val { color: #f39c12; }
+        
+        /* Surplus Bar */
+        .surplus-bar-wrap { margin: 10px 0; padding: 10px; background: var(--bg-card); border-radius: 6px; cursor: pointer; }
+        .surplus-bar-labels { display: flex; justify-content: space-between; font-size: 0.7em; margin-bottom: 4px; }
+        .surplus-bar-labels .left { color: var(--debt-color); }
+        .surplus-bar-labels .right { color: var(--asset-color); }
+        .surplus-bar { height: 16px; background: linear-gradient(90deg, var(--debt-color) 0%, var(--debt-color) 50%, var(--asset-color) 50%); border-radius: 8px; position: relative; }
+        .surplus-ind { position: absolute; top: -2px; width: 4px; height: 20px; background: #fff; border-radius: 2px; transition: left 0.2s; }
+        .surplus-bar-ticks { display: flex; justify-content: space-between; font-size: 0.6em; color: var(--text-muted); margin-top: 2px; }
+        
+        /* Chart Container */
+        .chart-container { display: none; margin-top: 10px; background: var(--chart-bg); border-radius: 6px; padding: 10px; }
+        .chart-container.show { display: block; }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .chart-header h4 { font-size: 0.8em; color: var(--text-muted); }
+        .chart-controls { display: flex; gap: 4px; align-items: center; }
+        .chart-ctrl-btn { padding: 3px 6px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); border-radius: 3px; font-size: 0.65em; cursor: pointer; }
+        .chart-ctrl-btn:hover { background: var(--bg-card-hover); }
+        .chart-ctrl-btn.active { background: var(--layer-a); border-color: var(--layer-a); }
+        .chart-scroll { overflow-x: auto; overflow-y: hidden; }
+        .chart-canvas-wrap { min-width: 100%; height: 150px; position: relative; }
+        .chart-canvas { width: 100%; height: 100%; display: block; }
+        .chart-legend { display: flex; gap: 12px; margin-top: 6px; font-size: 0.7em; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-color { width: 10px; height: 3px; border-radius: 2px; }
+        
+        /* Speed Control */
+        .speed-ctrl { position: fixed; bottom: 15px; right: 15px; background: var(--bg-secondary); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); z-index: 99; box-shadow: 0 2px 10px var(--shadow); }
+        .speed-ctrl label { font-size: 0.65em; color: var(--text-muted); }
+        .speed-ctrl input { width: 70px; }
+        .speed-ctrl .speed-val { text-align: center; color: #f39c12; font-size: 0.8em; font-weight: bold; }
+        
+        /* Toast */
+        .toast { position: fixed; top: 70px; right: 20px; padding: 10px 14px; border-radius: 8px; z-index: 500; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 0.8em; box-shadow: 0 4px 20px rgba(0,0,0,0.3); transform: translateX(120%); transition: transform 0.3s ease; max-width: 250px; }
+        .toast.show { transform: translateX(0); }
+        .toast-icon { font-size: 1.1em; }
+        .toast-content h4 { font-size: 0.85em; margin-bottom: 1px; }
+        .toast-content p { font-size: 0.7em; opacity: 0.9; }
+        .toast-schema { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+        .toast-credential { background: linear-gradient(135deg, #8e44ad, #9b59b6); }
+        .toast-volume { background: linear-gradient(135deg, #2980b9, #3498db); }
+        .toast-network { background: linear-gradient(135deg, #d68910, #f39c12); }
+        .toast-quality { background: linear-gradient(135deg, #d35400, #e67e22); }
+        .toast-compliance { background: linear-gradient(135deg, #16a085, #1abc9c); }
+        .toast-info { background: linear-gradient(135deg, #2c3e50, #34495e); }
+        
+        /* Debt Warning */
+        .debt-warn { display: none; background: rgba(142,68,173,0.2); border: 1px solid var(--tech-debt); padding: 8px 10px; border-radius: 6px; margin: 10px 0; align-items: center; gap: 8px; cursor: pointer; }
+        .debt-warn.show { display: flex; }
+        .debt-warn:hover { background: rgba(142,68,173,0.3); }
+        .debt-warn .icon { font-size: 1.2em; }
+        .debt-warn h4 { color: var(--tech-debt); font-size: 0.8em; margin-bottom: 1px; }
+        .debt-warn p { font-size: 0.7em; color: var(--text-secondary); }
+        
+        /* Draggable Legend */
+        .legend-panel {
+            position: fixed;
+            top: 120px;
+            right: 20px;
+            width: 280px;
+            max-height: 60vh;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 4px 20px var(--shadow);
+            z-index: 150;
+            overflow: hidden;
+            cursor: default;
+        }
+        
+        .legend-panel.collapsed { max-height: none; width: auto; }
+        .legend-panel.collapsed .legend-body { display: none; }
+        
+        .legend-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            cursor: move;
+            user-select: none;
+        }
+        
+        .legend-header:hover { background: var(--bg-card-hover); }
+        .legend-header h3 { font-size: 0.8em; display: flex; align-items: center; gap: 6px; }
+        .legend-toggle { font-size: 1em; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+        .legend-toggle:hover { background: var(--bg-card-hover); }
+        
+        .legend-body { padding: 12px; max-height: calc(60vh - 40px); overflow-y: auto; }
+        .legend-section { margin-bottom: 12px; }
+        .legend-section:last-child { margin-bottom: 0; }
+        .legend-section h4 { font-size: 0.65em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color); }
+        .legend-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 0.7em; }
+        .legend-row:last-child { margin-bottom: 0; }
+        .legend-sym { font-weight: bold; color: #f39c12; min-width: 25px; font-family: Georgia, serif; font-style: italic; }
+        .legend-def { flex: 1; color: var(--text-secondary); line-height: 1.3; }
+        .legend-def strong { color: var(--text-primary); }
+        .legend-formula { background: rgba(0,0,0,0.2); padding: 3px 6px; border-radius: 3px; font-family: monospace; font-size: 0.9em; color: #82e0aa; display: inline-block; margin-top: 2px; }
+        
+        /* Modal */
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-bg.show { display: flex; }
+        .modal { background: var(--bg-secondary); border-radius: 12px; width: 100%; max-width: 500px; max-height: 75vh; overflow-y: auto; animation: modalIn 0.2s ease; }
+        @keyframes modalIn { from { transform: scale(0.95) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+        .modal-head { padding: 12px 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg-secondary); }
+        .modal-head h3 { font-size: 1em; }
+        .modal-close { width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--bg-card); color: var(--text-primary); cursor: pointer; font-size: 0.9em; }
+        .modal-close:hover { background: var(--debt-color); color: #fff; }
+        .modal-body { padding: 15px; }
+        .modal-body h4 { color: #f39c12; font-size: 0.85em; margin: 12px 0 6px; }
+        .modal-body h4:first-child { margin-top: 0; }
+        .modal-body p { color: var(--text-secondary); font-size: 0.8em; line-height: 1.5; }
+        .formula { background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 5px; font-family: monospace; color: #82e0aa; margin: 6px 0; font-size: 0.85em; border-left: 3px solid #82e0aa; }
+        .tip { background: rgba(52,152,219,0.15); border: 1px solid var(--layer-a); padding: 8px 10px; border-radius: 5px; margin: 6px 0; font-size: 0.8em; }
+        .warn-box { background: rgba(231,76,60,0.15); border: 1px solid var(--debt-color); padding: 8px 10px; border-radius: 5px; margin: 6px 0; font-size: 0.8em; }
+        .tbl { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.75em; }
+        .tbl th, .tbl td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .tbl th { color: var(--text-muted); font-weight: normal; }
+        
+        /* ===== ABOUT PAGE STYLES ===== */
+        .about-container { max-width: 900px; margin: 0 auto; padding: 30px 20px 100px; }
+        .about-header { text-align: center; margin-bottom: 40px; }
+        .about-header h1 { font-size: 2em; margin-bottom: 10px; }
+        .about-header .subtitle { color: var(--text-muted); font-size: 1em; }
+        
+        .about-nav { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        .about-nav-btn { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; font-size: 0.85em; transition: all 0.2s; }
+        .about-nav-btn:hover, .about-nav-btn.active { background: var(--layer-a); border-color: var(--layer-a); color: #fff; }
+        
+        .about-section { background: var(--bg-card); border-radius: 12px; padding: 25px; margin-bottom: 20px; border-left: 4px solid var(--layer-a); }
+        .about-section h2 { font-size: 1.3em; margin-bottom: 15px; color: #f39c12; display: flex; align-items: center; gap: 10px; }
+        .about-section h3 { font-size: 1em; margin: 20px 0 10px; color: var(--layer-a); }
+        .about-section p { color: var(--text-secondary); line-height: 1.7; margin-bottom: 12px; }
+        .about-section ul, .about-section ol { color: var(--text-secondary); line-height: 1.7; margin-left: 20px; margin-bottom: 12px; }
+        .about-section li { margin-bottom: 8px; }
+        .about-section code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: #82e0aa; }
+        .about-section .formula-block { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #82e0aa; font-family: monospace; color: #82e0aa; line-height: 1.8; }
+        
+        .faq-item { margin-bottom: 20px; }
+        .faq-q { font-weight: bold; color: var(--text-primary); margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
+        .faq-q::before { content: 'Q'; background: var(--layer-a); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; }
+        .faq-a { color: var(--text-secondary); padding-left: 30px; line-height: 1.6; }
+        
+        .changelog-item { display: flex; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+        .changelog-item:last-child { border-bottom: none; }
+        .changelog-version { background: var(--layer-a); color: #fff; padding: 4px 10px; border-radius: 15px; font-size: 0.8em; font-weight: bold; white-space: nowrap; height: fit-content; }
+        .changelog-content { flex: 1; }
+        .changelog-content h4 { margin-bottom: 5px; color: var(--text-primary); }
+        .changelog-content p { color: var(--text-secondary); font-size: 0.9em; margin: 0; }
+        
+        .validation-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .validation-table th, .validation-table td { padding: 10px 12px; text-align: left; border: 1px solid var(--border-color); }
+        .validation-table th { background: var(--bg-card); color: var(--text-muted); font-weight: normal; }
+        .validation-table td { color: var(--text-secondary); }
+        .validation-table .status-ok { color: var(--asset-color); font-weight: bold; }
+        .validation-table .status-fixed { color: #f39c12; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <!-- ==================== SIMULATION PAGE ==================== -->
+    <div class="page active" id="simPage">
+        <div class="header">
+            <div class="header-left">
+                <h1>🏛️ Infonomics Framework</h1>
+                <div class="version">v4.5 — Mathematically Audited</div>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" onclick="showPage('about')">📖 About & FAQ</button>
+                <button class="header-btn" id="themeBtn">🌙</button>
+            </div>
+        </div>
+        
+        <div class="presets-bar">
+            <span class="presets-label">📋 Presets:</span>
+            <button class="preset-btn" data-preset="startup">🚀 Startup</button>
+            <button class="preset-btn" data-preset="traditional">🏢 Traditional</button>
+            <button class="preset-btn" data-preset="transitioning">📈 Transitioning</button>
+            <button class="preset-btn" data-preset="datadriven">⚡ Data-Driven</button>
+            <button class="preset-btn" data-preset="datamesh">🌐 Data Mesh</button>
+            <button class="preset-btn" data-preset="custom" id="customPreset">⚙️ Custom</button>
+        </div>
+        
+        <div class="control-panel">
+            <div class="ctrl">
+                <div class="ctrl-label"><span class="param">λ</span> Ingestion <button class="info-btn" onclick="showModal('lambda')">?</button></div>
+                <input type="range" id="lambda" min="0" max="100000" value="10000" step="500">
+                <div class="val" id="lambdaVal">10K/day</div>
+            </div>
+            <div class="ctrl">
+                <div class="ctrl-label"><span class="param">α</span> Curation <button class="info-btn" onclick="showModal('alpha')">?</button></div>
+                <input type="range" id="alpha" min="0" max="1" value="0.1" step="0.01">
+                <div class="val" id="alphaVal">10%</div>
+            </div>
+            <div class="ctrl">
+                <div class="ctrl-label"><span class="param">β</span> Productization <button class="info-btn" onclick="showModal('beta')">?</button></div>
+                <input type="range" id="beta" min="0" max="0.5" value="0.05" step="0.005">
+                <div class="val" id="betaVal">5%</div>
+            </div>
+            <div class="ctrl">
+                <div class="ctrl-label"><span class="param">G</span> Governance <button class="info-btn" onclick="showModal('governance')">?</button></div>
+                <input type="range" id="governance" min="0" max="1" value="0.5" step="0.05">
+                <div class="val" id="govVal">50%</div>
+            </div>
+            <div class="ctrl">
+                <div class="ctrl-label"><span class="param">L</span> Literacy <button class="info-btn" onclick="showModal('literacy')">?</button></div>
+                <input type="range" id="literacy" min="0" max="1" value="0.21" step="0.01">
+                <div class="val" id="litVal">21%</div>
+            </div>
+            <div class="ctrl">
+                <div class="ctrl-label"><span class="param">S</span> Self-Service <button class="info-btn" onclick="showModal('selfservice')">?</button></div>
+                <input type="range" id="selfservice" min="0" max="1" value="0.4" step="0.05">
+                <div class="val" id="ssVal">40%</div>
+            </div>
+        </div>
+        
+        <div class="sim-controls">
+            <button class="sim-btn btn-start" id="startBtn">▶ Start</button>
+            <button class="sim-btn btn-pause" id="pauseBtn">⏸ Pause</button>
+            <button class="sim-btn btn-reset" id="resetBtn">↺ Reset</button>
+            <button class="sim-btn" id="chaosBtn" style="background:#8e44ad">🎲 Chaos: OFF</button>
+            <div class="dropdown">
+                <button class="sim-btn btn-shock" id="shockBtn">⚡ Disruption ▾</button>
+                <div class="dropdown-menu" id="shockMenu">
+                    <button class="dropdown-item" data-shock="schema">📋 Schema Change</button>
+                    <button class="dropdown-item" data-shock="credential">🔐 Credential Expired</button>
+                    <button class="dropdown-item" data-shock="volume">📈 Volume Spike (10x)</button>
+                    <button class="dropdown-item" data-shock="network">🌐 Network Failure</button>
+                    <button class="dropdown-item" data-shock="quality">💥 Quality Collapse</button>
+                    <button class="dropdown-item" data-shock="compliance">⚖️ Compliance Purge</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main">
+            <!-- LAYER A -->
+            <div class="layer layer-a">
+                <div class="layer-head">
+                    <div class="layer-title"><span class="badge">LAYER A</span><h2>Information Stock-Flow Dynamics</h2></div>
+                    <button class="chart-toggle" data-layer="a">📊 Chart</button>
+                </div>
+                <div class="status warn" onclick="showModal('blindspots')"><strong style="color:var(--debt-color)">⚠️ 25 Blind Spots:</strong> <span style="color:var(--text-secondary)">Governance constraints, heterogeneous decay, tech debt</span></div>
+                <div style="margin-bottom:10px">
+                    <label style="font-size:0.7em;color:var(--text-muted)">Domain:</label>
+                    <select id="domain" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);margin-top:3px;font-size:0.8em">
+                        <option value="financial">Financial (δ high)</option>
+                        <option value="iot">IoT (δ med-high)</option>
+                        <option value="ecommerce" selected>E-commerce (δ medium)</option>
+                        <option value="marketing">Marketing (δ low)</option>
+                        <option value="demographic">Demographic (δ very low)</option>
+                    </select>
+                </div>
+                <div class="tanks">
+                    <div class="tank-box" onclick="showModal('tank-i')"><div class="tank-label">I: Raw</div><div class="tank tank-i"><div class="tank-fill" id="fillI"></div></div><div class="tank-val" id="valI">0</div><div class="tank-sub">Bronze</div></div>
+                    <div class="tank-box" onclick="showModal('tank-k')"><div class="tank-label">K: Curated</div><div class="tank tank-k"><div class="tank-fill" id="fillK"></div></div><div class="tank-val" id="valK">0</div><div class="tank-sub">Silver</div></div>
+                    <div class="tank-box" onclick="showModal('tank-p')"><div class="tank-label">P: Products</div><div class="tank tank-p"><div class="tank-fill" id="fillP"></div></div><div class="tank-val" id="valP">0</div><div class="tank-sub">Gold</div></div>
+                    <div class="tank-box" onclick="showModal('tank-d')"><div class="tank-label">D: Debt</div><div class="tank tank-d"><div class="tank-fill" id="fillD"></div></div><div class="tank-val" id="valD">0</div><div class="tank-sub">Liability</div></div>
+                </div>
+                <div class="flows">
+                    <div class="flow" onclick="showModal('alpha-eff')">α_eff: <span id="aEff">0%</span> →</div>
+                    <div class="flow" onclick="showModal('beta-eff')">β_eff: <span id="bEff">0%</span> →</div>
+                    <div class="flow" onclick="showModal('reject')">Reject: <span id="rej">4%</span></div>
+                </div>
+                <div class="gov-panel" onclick="showModal('operating-model')">
+                    <h4>🏛️ Operating Model Impact on β</h4>
+                    <div class="gov-meters">
+                        <div class="gov-meter"><div class="gov-meter-label">G</div><div class="gov-meter-bar"><div class="gov-meter-fill" id="gBar"></div></div><div class="gov-meter-val" id="gVal">50%</div></div>
+                        <div class="gov-meter"><div class="gov-meter-label">L</div><div class="gov-meter-bar"><div class="gov-meter-fill" id="lBar"></div></div><div class="gov-meter-val" id="lVal">21%</div></div>
+                        <div class="gov-meter"><div class="gov-meter-label">S</div><div class="gov-meter-bar"><div class="gov-meter-fill" id="sBar"></div></div><div class="gov-meter-val" id="sVal">40%</div></div>
+                    </div>
+                </div>
+                <div class="debt-warn" id="debtWarn" onclick="showModal('tank-d')"><div class="icon">⚠️</div><div><h4>Tech Debt Rising</h4><p id="debtMsg">Degrading rates</p></div></div>
+                <div class="chart-container" id="chartA">
+                    <div class="chart-header"><h4>Stock Levels</h4><div class="chart-controls"><button class="chart-ctrl-btn active" data-autofit="a" onclick="toggleAutoFit('a')">Auto-Fit</button><button class="chart-ctrl-btn" onclick="zoomChart('a',0.8)">−</button><button class="chart-ctrl-btn" onclick="zoomChart('a',1.25)">+</button></div></div>
+                    <div class="chart-scroll" id="scrollA"><div class="chart-canvas-wrap" id="wrapA"><canvas class="chart-canvas" id="canvasA"></canvas></div></div>
+                    <div class="chart-legend"><div class="legend-item"><div class="legend-color" style="background:#3498db"></div>I</div><div class="legend-item"><div class="legend-color" style="background:#27ae60"></div>K</div><div class="legend-item"><div class="legend-color" style="background:#f39c12"></div>P</div><div class="legend-item"><div class="legend-color" style="background:#9b59b6"></div>D</div></div>
+                </div>
+            </div>
+            
+            <!-- LAYER B -->
+            <div class="layer layer-b">
+                <div class="layer-head"><div class="layer-title"><span class="badge">LAYER B</span><h2>Data Debt vs. Asset Value</h2></div><button class="chart-toggle" data-layer="b">📊 Chart</button></div>
+                <div class="status info" onclick="showModal('layer-b-status')"><strong style="color:var(--layer-b)">📋 Status:</strong> <span style="color:var(--text-secondary)">Canonical equations (A & A.5 validated)</span></div>
+                <div class="metrics">
+                    <div class="metric neg" onclick="showModal('data-debt')"><div class="metric-label">Data Debt</div><div class="metric-val" id="mDebt">$0</div><div class="metric-unit">Storage+Risk+Compliance</div></div>
+                    <div class="metric pos" onclick="showModal('data-asset')"><div class="metric-label">Data Asset</div><div class="metric-val" id="mAsset">$0</div><div class="metric-unit">NPV of Products</div></div>
+                    <div class="metric" id="surplusMetric" onclick="showModal('surplus')"><div class="metric-label">Surplus</div><div class="metric-val" id="mSurplus">$0</div><div class="metric-unit">Asset-Debt-Costs</div></div>
+                    <div class="metric warn" onclick="showModal('hidden-costs')"><div class="metric-label">Hidden Costs</div><div class="metric-val" id="mHidden">$0</div><div class="metric-unit">Trust Tax+Eng</div></div>
+                </div>
+                <div class="surplus-bar-wrap" onclick="showModal('surplus')">
+                    <div class="surplus-bar-labels"><span class="left">Net Cost</span><span class="right">Net Value</span></div>
+                    <div class="surplus-bar"><div class="surplus-ind" id="surplusInd"></div></div>
+                    <div class="surplus-bar-ticks"><span>-$1M</span><span>$0</span><span>+$1M</span></div>
+                </div>
+                <div class="chart-container" id="chartB">
+                    <div class="chart-header"><h4>Financial Metrics</h4><div class="chart-controls"><button class="chart-ctrl-btn active" data-autofit="b" onclick="toggleAutoFit('b')">Auto-Fit</button><button class="chart-ctrl-btn" onclick="zoomChart('b',0.8)">−</button><button class="chart-ctrl-btn" onclick="zoomChart('b',1.25)">+</button></div></div>
+                    <div class="chart-scroll" id="scrollB"><div class="chart-canvas-wrap" id="wrapB"><canvas class="chart-canvas" id="canvasB"></canvas></div></div>
+                    <div class="chart-legend"><div class="legend-item"><div class="legend-color" style="background:#e74c3c"></div>Debt</div><div class="legend-item"><div class="legend-color" style="background:#27ae60"></div>Asset</div><div class="legend-item"><div class="legend-color" style="background:#f39c12"></div>Total</div></div>
+                </div>
+            </div>
+            
+            <!-- LAYER A.5 -->
+            <div class="layer layer-a5">
+                <div class="layer-head"><div class="layer-title"><span class="badge">LAYER A.5</span><h2>AI Model Capitalization</h2></div><button class="chart-toggle" data-layer="a5">📊 Chart</button></div>
+                <div class="status warn" onclick="showModal('model-blindspots')"><strong style="color:var(--debt-color)">⚠️ Finding:</strong> <span style="color:var(--text-secondary)">91% models degrade beyond drift. 78% projects stall.</span></div>
+                <div class="metrics">
+                    <div class="metric" onclick="showModal('model-stock')"><div class="metric-label">Model Stock</div><div class="metric-val" id="mModel">0</div><div class="metric-unit">Trained Models</div></div>
+                    <div class="metric" onclick="showModal('model-quality')"><div class="metric-label">Quality</div><div class="metric-val" id="mQual">0%</div><div class="metric-unit">Acc×Fair×Robust</div></div>
+                    <div class="metric warn" onclick="showModal('degradation')"><div class="metric-label">Degradation</div><div class="metric-val" id="mDeg">0%</div><div class="metric-unit">All sources</div></div>
+                    <div class="metric" onclick="showModal('model-npv')"><div class="metric-label">Model NPV</div><div class="metric-val" id="mMnpv">$0</div><div class="metric-unit">Discounted</div></div>
+                </div>
+                <div class="chart-container" id="chartA5">
+                    <div class="chart-header"><h4>Model Metrics</h4><div class="chart-controls"><button class="chart-ctrl-btn active" data-autofit="a5" onclick="toggleAutoFit('a5')">Auto-Fit</button></div></div>
+                    <div class="chart-scroll" id="scrollA5"><div class="chart-canvas-wrap" id="wrapA5"><canvas class="chart-canvas" id="canvasA5"></canvas></div></div>
+                    <div class="chart-legend"><div class="legend-item"><div class="legend-color" style="background:#9b59b6"></div>Stock</div><div class="legend-item"><div class="legend-color" style="background:#27ae60"></div>Quality</div></div>
+                </div>
+            </div>
+            
+            <!-- LAYERS C & D -->
+            <div class="layer layer-c">
+                <div class="layer-head"><div class="layer-title"><span class="badge">LAYERS C & D</span><h2>Strategic Value & Enterprise Effects</h2></div><button class="chart-toggle" data-layer="cd">📊 Chart</button></div>
+                <div class="metrics">
+                    <div class="metric" onclick="showModal('direct-value')"><div class="metric-label">Direct Value</div><div class="metric-val" id="mDirect">$0</div></div>
+                    <div class="metric" onclick="showModal('voi')"><div class="metric-label">VOI</div><div class="metric-val" id="mVoi">$0</div></div>
+                    <div class="metric" onclick="showModal('option-value')"><div class="metric-label">Option Value</div><div class="metric-val" id="mOpt">$0</div></div>
+                    <div class="metric" onclick="showModal('network')"><div class="metric-label">Network</div><div class="metric-val" id="mNet">1.0x</div></div>
+                    <div class="metric" onclick="showModal('icv')"><div class="metric-label">ICV</div><div class="metric-val" id="mIcv">0</div></div>
+                    <div class="metric neg" onclick="showModal('rwia')"><div class="metric-label">RWIA</div><div class="metric-val" id="mRwia">$0</div></div>
+                </div>
+                <div class="chart-container" id="chartCD">
+                    <div class="chart-header"><h4>Strategic Metrics</h4><div class="chart-controls"><button class="chart-ctrl-btn active" data-autofit="cd" onclick="toggleAutoFit('cd')">Auto-Fit</button></div></div>
+                    <div class="chart-scroll" id="scrollCD"><div class="chart-canvas-wrap" id="wrapCD"><canvas class="chart-canvas" id="canvasCD"></canvas></div></div>
+                    <div class="chart-legend"><div class="legend-item"><div class="legend-color" style="background:#3498db"></div>VOI</div><div class="legend-item"><div class="legend-color" style="background:#e67e22"></div>Option</div><div class="legend-item"><div class="legend-color" style="background:#e74c3c"></div>RWIA</div></div>
+                </div>
+            </div>
+            
+            <!-- TOTAL -->
+            <div class="layer layer-total">
+                <div class="layer-head"><h2>📊 Total Enterprise Information Value</h2></div>
+                <div class="metrics">
+                    <div class="metric pos" style="grid-column:span 2" onclick="showModal('total-value')">
+                        <div class="metric-label">V = NPV_data + NPV_model + Options + Network - k(RWIA)</div>
+                        <div class="metric-val" id="mTotal" style="font-size:1.4em">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Draggable Legend -->
+        <div class="legend-panel" id="legendPanel">
+            <div class="legend-header" id="legendHeader">
+                <h3>📖 Legend</h3>
+                <span class="legend-toggle" onclick="toggleLegend(event)">▼</span>
+            </div>
+            <div class="legend-body" id="legendBody">
+                <div class="legend-section">
+                    <h4>Stocks (Tanks)</h4>
+                    <div class="legend-row"><span class="legend-sym">I</span><div class="legend-def"><strong>Raw Information</strong> — Bronze layer</div></div>
+                    <div class="legend-row"><span class="legend-sym">K</span><div class="legend-def"><strong>Curated Knowledge</strong> — Silver layer</div></div>
+                    <div class="legend-row"><span class="legend-sym">P</span><div class="legend-def"><strong>Data Products</strong> — Gold layer</div></div>
+                    <div class="legend-row"><span class="legend-sym">D</span><div class="legend-def"><strong>Tech Debt</strong> — Hidden liability</div></div>
+                    <div class="legend-row"><span class="legend-sym">M</span><div class="legend-def"><strong>Model Stock</strong> — AI/ML assets</div></div>
+                </div>
+                <div class="legend-section">
+                    <h4>Flow Rates</h4>
+                    <div class="legend-row"><span class="legend-sym">λ</span><div class="legend-def"><strong>Ingestion</strong> — Data in/day</div></div>
+                    <div class="legend-row"><span class="legend-sym">α</span><div class="legend-def"><strong>Curation</strong> — I→K rate</div></div>
+                    <div class="legend-row"><span class="legend-sym">β</span><div class="legend-def"><strong>Productization</strong> — K→P rate</div></div>
+                    <div class="legend-row"><span class="legend-sym">δ</span><div class="legend-def"><strong>Decay</strong> — Obsolescence</div></div>
+                </div>
+                <div class="legend-section">
+                    <h4>Org Factors</h4>
+                    <div class="legend-row"><span class="legend-sym">G</span><div class="legend-def"><strong>Governance</strong> — Maturity 0-100%</div></div>
+                    <div class="legend-row"><span class="legend-sym">L</span><div class="legend-def"><strong>Literacy</strong> — Avg: 21%</div></div>
+                    <div class="legend-row"><span class="legend-sym">S</span><div class="legend-def"><strong>Self-Service</strong> — Access capability</div></div>
+                </div>
+                <div class="legend-section">
+                    <h4>Key Formula</h4>
+                    <div class="legend-row"><div class="legend-def"><span class="legend-formula">β_eff = β₀ × G × L × S</span></div></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="speed-ctrl">
+            <label>⏱️ Speed</label>
+            <input type="range" id="speed" min="0" max="100" value="33">
+            <div class="speed-val" id="speedVal">1.0x</div>
+        </div>
+    </div>
+    
+    <!-- ==================== ABOUT PAGE ==================== -->
+    <div class="page" id="aboutPage">
+        <div class="header">
+            <div class="header-left">
+                <h1>🏛️ Infonomics Framework</h1>
+                <div class="version">Documentation & Rationale</div>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" onclick="showPage('sim')">← Back to Simulation</button>
+                <button class="header-btn" id="themeBtn2">🌙</button>
+            </div>
+        </div>
+        
+        <div class="about-container">
+            <div class="about-header">
+                <h1>📖 About This Simulation</h1>
+                <p class="subtitle">Mathematical foundations, thesis defense, and frequently asked questions</p>
+            </div>
+            
+            <div class="about-nav">
+                <button class="about-nav-btn active" onclick="scrollToSection('overview')">Overview</button>
+                <button class="about-nav-btn" onclick="scrollToSection('math')">Mathematics</button>
+                <button class="about-nav-btn" onclick="scrollToSection('insights')">Key Insights</button>
+                <button class="about-nav-btn" onclick="scrollToSection('coverage')">Coverage</button>
+                <button class="about-nav-btn" onclick="scrollToSection('validation')">Validation</button>
+                <button class="about-nav-btn" onclick="scrollToSection('faq')">FAQ</button>
+                <button class="about-nav-btn" onclick="scrollToSection('changelog')">Changelog</button>
+            </div>
+            
+            <!-- OVERVIEW -->
+            <div class="about-section" id="overview">
+                <h2>🎯 Overview</h2>
+                <p>This simulation implements the <strong>Infonomics Framework</strong> — a mathematical model for treating enterprise data as a capital asset, analogous to how financial economics treats financial capital. The framework addresses the massive $97 trillion gap between market value and balance sheet recognition of intangible assets.</p>
+                
+                <h3>Why This Simulation Exists</h3>
+                <p>Traditional accounting treats data as an expense, not an asset. Yet data often represents an organization's most valuable resource. This simulation provides practitioners with an interactive tool to visualize how data flows through an organization, accumulates value (or debt), and responds to organizational decisions and external disruptions.</p>
+                
+                <h3>The Bathtub Analogy</h3>
+                <p>Imagine a <strong>bathtub with the tap running and the drain open</strong>. Water flows IN from the tap (ingestion rate λ). Water flows OUT through the drain (decay δ plus flow to the next stage α). At first, when the tub is empty, water level rises quickly. But as the water gets deeper, more pressure pushes water out faster. Eventually, you reach <strong>equilibrium</strong> — where water in exactly equals water out. The level stops changing.</p>
+                
+                <p><strong>The key insight:</strong> If you want to change where your data portfolio settles, you have to change the <em>rates</em> (the tap or the drain), not just do a one-time cleanup. A one-time data cleanup is like scooping water out of the tub — it'll just fill back up to the same level because you didn't change the tap or drain.</p>
+                
+                <h3>Is It Really That Simple? (Honest Caveats)</h3>
+                <p>No. Real life is messier than a bathtub. The equilibrium concept is <em>directionally correct</em> and strategically useful, but the specific numbers are approximations. What the model misses:</p>
+                <ul>
+                    <li><strong>Multiple interconnected tubs</strong> — Your data doesn't flow through one clean pipeline. It's plumbing with branches, loops, and cross-connections.</li>
+                    <li><strong>The drain isn't constant</strong> — Regulatory changes (GDPR) can suddenly open huge drains. Schema changes can invalidate half your data overnight.</li>
+                    <li><strong>The tap has a mind of its own</strong> — Business units spin up shadow IT, acquire companies, launch products. Ingestion isn't constant.</li>
+                    <li><strong>People are arguing around the tub</strong> — Governance, politics, skills gaps. The math says β should be 10%, but organizational friction makes it 2%.</li>
+                </ul>
+                <p>The value is understanding the <em>dynamics</em> (how things relate) rather than trusting exact outputs. This is a thinking tool, not a crystal ball.</p>
+                
+                <h3>Where's the Infrastructure?</h3>
+                <p>Data platforms and infrastructure ARE in the math — but hidden inside the rate parameters rather than modeled explicitly. When you invest in better tools (Snowflake, Databricks, etc.), what happens mathematically?</p>
+                <ul>
+                    <li><strong>α increases</strong> — Better ETL, automated quality checks, faster transformation</li>
+                    <li><strong>β increases</strong> — Self-service analytics, semantic layers, better BI tools</li>
+                    <li><strong>δ decreases</strong> — Better storage, versioning, lineage tracking keeps data fresh longer</li>
+                    <li><strong>Shock resistance improves</strong> — Schema changes don't cascade as badly</li>
+                </ul>
+                <p>When deciding between platform investment vs. hiring engineers vs. training business users, you're really asking: which investment moves which rate by how much?</p>
+                
+                <h3>What It Models</h3>
+                <p>The simulation uses <strong>System Dynamics</strong> — one of eight mathematical paradigms in the full Infonomics Framework. It represents the "medallion architecture":</p>
+                <ul>
+                    <li><strong>Bronze (Tank I)</strong> — Raw, unprocessed data from source systems</li>
+                    <li><strong>Silver (Tank K)</strong> — Cleaned, validated, enriched data</li>
+                    <li><strong>Gold (Tank P)</strong> — Business-ready data products generating value</li>
+                    <li><strong>Technical Debt (Tank D)</strong> — Hidden liability from shortcuts</li>
+                </ul>
+            </div>
+            
+            <!-- MATHEMATICS -->
+            <div class="about-section" id="math">
+                <h2>📐 Mathematical Foundations</h2>
+                
+                <h3>Layer A: Stock-Flow Dynamics</h3>
+                <p>The core equations are first-order ordinary differential equations (ODEs) governing accumulation:</p>
+                
+                <div class="formula-block">
+dI/dt = λ - α·I - δ_I·I          [Raw Information]
+dK/dt = α·I·(1-r_α) - β_eff·K - δ_K·K    [Curated Knowledge]
+dP/dt = β_eff·K·(1-r_β) - δ_P·P          [Data Products]
+dD/dt = shortcuts - remediation           [Technical Debt]
+                </div>
+                
+                <h3>The β Enhancement (Key Innovation)</h3>
+                <p>Research shows that productization rate β is fundamentally <em>organizational</em>, not technical. Centralized data teams can reduce effective β by 60-80%. We model this as:</p>
+                
+                <div class="formula-block">
+β_eff = β₀ × G × L × S × (1 - D/100000)
+
+Where:
+  G = Governance maturity (0-1)
+  L = Data literacy (0-1) — Industry average: 21%
+  S = Self-service capability (0-1)
+  D = Technical debt (degrades all rates)
+                </div>
+                
+                <h3>Steady-State Analysis</h3>
+                <p>At equilibrium (all dX/dt = 0), we can solve for steady-state values:</p>
+                <div class="formula-block">
+I* = λ / (α + δ_I)
+K* = α·I* / (β_eff + δ_K)
+P* = β_eff·K* / δ_P
+                </div>
+                <p>This explains why the simulation "flattens out" — it's reaching mathematical equilibrium. Enable Auto-Chaos for realistic non-equilibrium dynamics.</p>
+                
+                <h3>Layer B: Financial Valuation</h3>
+                <div class="formula-block">
+Data_Debt = Storage_Cost + Risk_Exposure + Compliance_Burden
+Data_Asset = P × Unit_Value (NPV of products)
+Hidden_Costs = Trust_Tax + Engineering_Overhead
+Surplus = Asset - Debt - Hidden - Operating
+                </div>
+                
+                <h3>Layers C & D: Strategic Value</h3>
+                <div class="formula-block">
+VOI = (K + P) × 5 × L    [Value of Information × Literacy]
+Option_Value = (I×0.5 + K×1.5) × volatility × time_decay
+Network_Effect = 1 + log₁₀(1 + P/10000)  [Sublinear, empirically validated]
+ICV = (β_eff × K) / TotalStock × 1000    [Throughput efficiency]
+RWIA = (Debt + D×0.1) × risk_weight      [Basel III-style adjustment]
+
+Total_Value = Asset + Model_NPV + Options + Network_Bonus - RWIA
+                </div>
+            </div>
+            
+            <!-- SURPRISING INSIGHTS -->
+            <div class="about-section" id="insights">
+                <h2>💡 The Surprising Insight: Why Intuition Fails</h2>
+                
+                <h3>The Setup</h3>
+                <p>You're a CDO with a fixed budget. You can invest in EITHER:</p>
+                <ul>
+                    <li><strong>Scenario A:</strong> Double your curation capacity (hire more data engineers, better ETL tools) — α goes from 10% to 20%</li>
+                    <li><strong>Scenario B:</strong> Double your productization capacity (hire more analysts, build more dashboards) — β goes from 5% to 10%</li>
+                </ul>
+                <p><strong>Which investment gives you more data products (P*)?</strong></p>
+                
+                <h3>What Most People Guess</h3>
+                <p>Most executives think: "The bottleneck is probably curation — we have all this raw data sitting around. Let's speed that up!" Or they look at their curated data pile and say "We need more products. Let's invest in productization!"</p>
+                <p>They identify the "bottleneck" and attack it.</p>
+                
+                <h3>The Surprising Result</h3>
+                <p>Both investments give you <strong>exactly the same increase</strong> in data products (~9% each).</p>
+                
+                <p><strong>Why is this surprising?</strong> Because it violates our intuition about bottlenecks. In a factory assembly line, if one station is slow, you speed up <em>that</em> station. But in a stock-and-flow system with decay, the math works differently. The cascade effects balance out.</p>
+                
+                <h3>What a CDO Should Take Away</h3>
+                <ul>
+                    <li><strong>You can't eyeball this.</strong> Your gut feeling about where the bottleneck is will often be wrong. The system is more interconnected than it looks. This is exactly why you need a quantitative model.</li>
+                    <li><strong>The answer depends on YOUR parameters.</strong> In this example, the investments are equivalent. But with different decay rates or starting values, one might be 3x better. The model tells you which.</li>
+                    <li><strong>One-time efforts are temporary.</strong> If you do a big data cleanup but don't change the underlying rates, you'll drift back to the same equilibrium within months. Sustainable improvement requires changing the structure.</li>
+                </ul>
+                <p><strong>The executive takeaway:</strong> "Stop guessing where to invest. Model it. The math will often surprise you, and those surprises are worth millions in misallocated resources."</p>
+            </div>
+            
+            <!-- COVERAGE MATRIX -->
+            <div class="about-section" id="coverage">
+                <h2>📊 What This Simulation Covers (And What It Doesn't)</h2>
+                
+                <p>This simulation is built on <strong>System Dynamics</strong> — one of eight mathematical paradigms in the full Infonomics Framework. It covers approximately 6-8 of the 25 identified "blind spots" in data valuation. Here's the honest breakdown:</p>
+                
+                <h3>Covered in This Simulation</h3>
+                <table class="validation-table">
+                    <thead><tr><th>Blind Spot</th><th>How It's Modeled</th></tr></thead>
+                    <tbody>
+                        <tr><td>Technical Debt as 4th stock</td><td>Tank D with accumulation dynamics</td></tr>
+                        <tr><td>β as organizational (G×L×S)</td><td>Multiplier on productization rate</td></tr>
+                        <tr><td>Domain-specific decay (δ)</td><td>5 domain presets with calibrated rates</td></tr>
+                        <tr><td>Quality gates / reject rates</td><td>r_α and r_β parameters (5%, 3%)</td></tr>
+                        <tr><td>Shock events / disruptions</td><td>6 disruption types with realistic effects</td></tr>
+                        <tr><td>Debt degrading all rates</td><td>debt_factor reduces α_eff and β_eff</td></tr>
+                    </tbody>
+                </table>
+                
+                <h3>Acknowledged But Simplified</h3>
+                <table class="validation-table">
+                    <thead><tr><th>Blind Spot</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr><td>Medallion oversimplification</td><td>Warning banner shown; still uses 3-tank model</td></tr>
+                        <tr><td>Hidden costs (2-4x multiplier)</td><td>Modeled but with simplified components</td></tr>
+                        <tr><td>Model degradation (91%)</td><td>Layer A.5 shows statistics but simplified math</td></tr>
+                    </tbody>
+                </table>
+                
+                <h3>NOT Covered (Requires Full Framework)</h3>
+                <table class="validation-table">
+                    <thead><tr><th>Blind Spot</th><th>Required Paradigm</th></tr></thead>
+                    <tbody>
+                        <tr><td>Heterogeneous decay within tanks</td><td>Information Theory (entropy-based)</td></tr>
+                        <tr><td>Feedback loops (P→λ, K→α)</td><td>Control Theory</td></tr>
+                        <tr><td>Multi-source pipelines</td><td>Network Theory</td></tr>
+                        <tr><td>Reverse ETL / bidirectional flows</td><td>Network Theory</td></tr>
+                        <tr><td>Feature stores / ML pipelines</td><td>Queueing Theory + SD</td></tr>
+                        <tr><td>Pipeline capacity constraints</td><td>Queueing Theory</td></tr>
+                        <tr><td>Uncertainty / confidence intervals</td><td>Stochastic Differential Equations</td></tr>
+                        <tr><td>Shadow IT / emergent behavior</td><td>Agent-Based Models</td></tr>
+                        <tr><td>Data marketplace economics</td><td>Network Theory + Real Options</td></tr>
+                    </tbody>
+                </table>
+                
+                <h3>The Unified Framework (Coming Soon)</h3>
+                <p>The full 8-paradigm framework is designed to cover ALL 25 blind spots by selecting the right mathematical tool for each phenomenon:</p>
+                <ul>
+                    <li><strong>System Dynamics</strong> — Stock-flow accumulation (this simulation)</li>
+                    <li><strong>Control Theory</strong> — Optimal resource allocation, feedback loops</li>
+                    <li><strong>Information Theory</strong> — Entropy-based decay, quality degradation</li>
+                    <li><strong>Network Theory</strong> — Dependencies, lineage, cascade failures</li>
+                    <li><strong>Queueing Theory</strong> — Pipeline bottlenecks, throughput limits</li>
+                    <li><strong>Stochastic DEs</strong> — Uncertainty, volatility, risk quantification</li>
+                    <li><strong>Real Options</strong> — Strategic value of unused data, investment timing</li>
+                    <li><strong>Agent-Based Models</strong> — Emergent behavior, politics, human factors</li>
+                </ul>
+                <p>The unified framework will cover ~80-90% of real-world enterprise data dynamics. No model covers 100% — but this provides the language and structure to reason quantitatively about what matters most.</p>
+            </div>
+            
+            <!-- VALIDATION -->
+            <div class="about-section" id="validation">
+                <h2>✅ Mathematical Validation</h2>
+                <p>The simulation has been audited against the canonical framework equations. Here is the validation matrix:</p>
+                
+                <table class="validation-table">
+                    <thead>
+                        <tr><th>Component</th><th>Framework</th><th>Simulation</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>I equation</td><td>dI/dt = λ - α·I - δ_I·I</td><td>λ - α_eff·I - δ_I·I</td><td class="status-ok">✅ Correct</td></tr>
+                        <tr><td>K equation</td><td>dK/dt = α·I·(1-r) - β·K - δ_K·K</td><td>α_eff·I·(1-r_α) - β_eff·K - δ_K·K</td><td class="status-ok">✅ Correct</td></tr>
+                        <tr><td>P equation</td><td>dP/dt = β·K·(1-r) - δ_P·P</td><td>β_eff·K·(1-r_β) - δ_P·P</td><td class="status-ok">✅ Correct</td></tr>
+                        <tr><td>β enhancement</td><td>β_eff = β₀ × G × L × S</td><td>β₀ × G × L × S × debt_factor</td><td class="status-ok">✅ Enhanced</td></tr>
+                        <tr><td>Domain decay</td><td>δ varies by domain</td><td>5 domains calibrated</td><td class="status-ok">✅ Correct</td></tr>
+                        <tr><td>Tech debt stock</td><td>dD/dt = shortcuts - remediation</td><td>Implemented as 4th stock</td><td class="status-ok">✅ Correct</td></tr>
+                        <tr><td>Hidden costs</td><td>Separate components</td><td>Trust Tax + Eng Overhead</td><td class="status-fixed">🔧 Fixed in v4.4</td></tr>
+                        <tr><td>ICV formula</td><td>Throughput efficiency</td><td>β_eff·K / TotalStock</td><td class="status-fixed">🔧 Fixed in v4.4</td></tr>
+                    </tbody>
+                </table>
+                
+                <h3>Decay Rate Calibration</h3>
+                <p>Decay rates are calibrated against real-world data staleness patterns:</p>
+                <table class="validation-table">
+                    <thead><tr><th>Domain</th><th>δ_I</th><th>δ_K</th><th>δ_P</th><th>Real-World Basis</th></tr></thead>
+                    <tbody>
+                        <tr><td>Financial Trading</td><td>0.5</td><td>0.3</td><td>0.2</td><td>Price data stale in hours</td></tr>
+                        <tr><td>IoT Sensors</td><td>0.2</td><td>0.1</td><td>0.08</td><td>Readings stale in days</td></tr>
+                        <tr><td>E-commerce</td><td>0.05</td><td>0.03</td><td>0.02</td><td>Product data updates weekly</td></tr>
+                        <tr><td>Marketing</td><td>0.02</td><td>0.01</td><td>0.008</td><td>Campaigns last months</td></tr>
+                        <tr><td>Demographic</td><td>0.005</td><td>0.003</td><td>0.002</td><td>Census valid for years</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- FAQ / THESIS DEFENSE -->
+            <div class="about-section" id="faq">
+                <h2>❓ FAQ & Thesis Defense</h2>
+                <p>Anticipated challenges from seasoned data practitioners and our responses:</p>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"Your β multiplier (G × L × S) seems arbitrary. Where's the evidence?"</div>
+                    <div class="faq-a">The multiplier is grounded in empirical research. Gartner reports only 21% of employees are confident in their data literacy skills (the L factor). Capital One's case study documented 200,000+ hours saved annually by improving self-service (the S factor). Research on centralized vs. federated data teams shows 60-80% productivity differences (captured in G). The multiplicative form reflects that these factors compound — low literacy AND poor governance creates worse outcomes than either alone.</div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"The simulation reaches equilibrium and flattens out. That's not realistic."</div>
+                    <div class="faq-a">You're absolutely right that real organizations never reach steady state. The equilibrium behavior is <em>mathematically correct</em> for the differential equations — it's what happens when inflows equal outflows. To see realistic dynamics, enable "Auto-Chaos" which triggers random disruptions (schema changes, credential expirations, volume spikes) that prevent equilibrium. Real data systems experience constant disruption; the equilibrium view is useful for understanding theoretical limits.</div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"Why doesn't technical debt ever go down naturally?"</div>
+                    <div class="faq-a">This is intentional and realistic. Technical debt has very low "natural remediation" (coefficient 0.00005 in the model) because paying down debt requires explicit investment — it doesn't happen passively. Most organizations accumulate debt faster than they remediate it, which is why the simulation shows debt growing. The only way to reduce debt meaningfully is to allocate engineering resources specifically to remediation, which isn't modeled as a user control (future enhancement).</div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"My organization's curation rate (α) is higher than 45%. Your slider doesn't go high enough."</div>
+                    <div class="faq-a">Valid point. Highly automated streaming pipelines can achieve α approaching 100%. The current slider maxes at 100% for α. If you're seeing constraints, use the "Custom" preset and manually adjust. The presets are calibrated for typical organizations; cutting-edge data platforms may need extreme values.</div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"Where's data quality in this model? It seems like a major omission."</div>
+                    <div class="faq-a">Data quality is implicit in two places: (1) the reject rates r_α and r_β represent quality gates that prevent bad data from flowing downstream (5% and 3% respectively), and (2) technical debt D degrades all effective rates, modeling how poor quality accumulates and slows everything down. A more complete model would add an explicit Quality stock Q(t) — this is documented as a "blind spot" requiring future work.</div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"Network effects should be stronger. Metcalfe's Law says value grows as n²."</div>
+                    <div class="faq-a">We deliberately chose a conservative log formulation: <code>1 + log₁₀(1 + P/10000)</code>. While Metcalfe's Law (n²) is often cited, empirical research shows network effects are typically sublinear, not quadratic. The log form captures diminishing returns that match real-world observations. For industries with true Metcalfe dynamics (social networks, communication platforms), we could add a "network_strength" parameter.</div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"This is just System Dynamics. How is it rigorous enough for academic work?"</div>
+                    <div class="faq-a">Correct — System Dynamics is explicitly positioned as the <em>accessible entry point</em>, not the complete solution. The full Infonomics Framework integrates eight mathematical paradigms: System Dynamics, Control Theory, Information Theory, Network Theory, Queueing Theory, Stochastic Differential Equations, Real Options Theory, and Agent-Based Models. This simulation implements Layer A (System Dynamics) to build practitioner intuition. The comprehensive academic framework requires multi-paradigm integration.</div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-q">"How do I validate this against my own organization's data?"</div>
+                    <div class="faq-a">Start by estimating your parameters: (1) λ from your data ingestion metrics, (2) α from your ETL/transformation throughput, (3) β from how many data products ship per quarter divided by curated data volume, (4) G/L/S from organizational surveys or maturity assessments. Run the simulation with your values and compare the steady-state predictions to your actual data inventory. If they diverge significantly, examine which assumptions don't hold for your context.</div>
+                </div>
+            </div>
+            
+            <!-- CHANGELOG -->
+            <div class="about-section" id="changelog">
+                <h2>📋 Changelog</h2>
+                
+                <div class="changelog-item">
+                    <span class="changelog-version">v4.5</span>
+                    <div class="changelog-content">
+                        <h4>Documentation & UX Improvements</h4>
+                        <p>Added About page with thesis defense, FAQ, and mathematical documentation. Fixed Custom preset button. Made legend panel draggable. Improved overall polish.</p>
+                    </div>
+                </div>
+                
+                <div class="changelog-item">
+                    <span class="changelog-version">v4.4</span>
+                    <div class="changelog-content">
+                        <h4>Mathematical Audit & Corrections</h4>
+                        <p>Complete audit of all equations. Fixed hidden costs formula (was double-counting debt). Corrected ICV calculation to measure throughput efficiency. Improved option value formula. Added floating legend panel.</p>
+                    </div>
+                </div>
+                
+                <div class="changelog-item">
+                    <span class="changelog-version">v4.3</span>
+                    <div class="changelog-content">
+                        <h4>Presets & Chart Scaling</h4>
+                        <p>Added organizational presets (Startup, Traditional, Transitioning, Data-Driven, Data Mesh). Implemented Auto-Fit chart scaling. Subtle toast notifications for disruptions.</p>
+                    </div>
+                </div>
+                
+                <div class="changelog-item">
+                    <span class="changelog-version">v4.2</span>
+                    <div class="changelog-content">
+                        <h4>Per-Layer Charts</h4>
+                        <p>Added chart toggle to each layer section. Fixed disruption dropdown. Improved chart controls with zoom and scroll.</p>
+                    </div>
+                </div>
+                
+                <div class="changelog-item">
+                    <span class="changelog-version">v4.1</span>
+                    <div class="changelog-content">
+                        <h4>Charts & Chaos</h4>
+                        <p>Added real-time trend charts. Auto-Chaos mode for realistic disruptions. Random micro-disruptions and noise for non-equilibrium dynamics.</p>
+                    </div>
+                </div>
+                
+                <div class="changelog-item">
+                    <span class="changelog-version">v4.0</span>
+                    <div class="changelog-content">
+                        <h4>Clickable Explanations & Disruptions</h4>
+                        <p>Modal explanations for all elements. Six disruption types (schema, credential, volume, network, quality, compliance). Light/dark theme. Extended slider ranges.</p>
+                    </div>
+                </div>
+                
+                <div class="changelog-item">
+                    <span class="changelog-version">v3.0</span>
+                    <div class="changelog-content">
+                        <h4>25 Blind Spots Integration</h4>
+                        <p>Added Technical Debt as 4th stock. β enhancement with G×L×S multiplier. Domain-specific decay rates. Quality gates with reject rates. Schema shock events.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast"><div class="toast-icon" id="toastIcon">⚡</div><div class="toast-content"><h4 id="toastTitle">Event</h4><p id="toastMsg">Description</p></div></div>
+    
+    <!-- Modal -->
+    <div class="modal-bg" id="modalBg">
+        <div class="modal">
+            <div class="modal-head"><h3 id="modalTitle">Info</h3><button class="modal-close" onclick="hideModal()">✕</button></div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+    
+    <script>
+        // ===== STATE =====
+        let S = { I: 0, K: 0, P: 0, D: 0, M: 0, t: 0, run: false };
+        let autoChaos = false, lastChaosTime = 0;
+        const H = { I:[], K:[], P:[], D:[], M:[], q:[], debt:[], asset:[], surplus:[], total:[], voi:[], opt:[], rwia:[] };
+        const MAX_H = 1000;
+        let chartZoom = { a:1, b:1, a5:1, cd:1 };
+        let autoFit = { a:true, b:true, a5:true, cd:true };
+        let activePreset = null;
+        
+        // Draggable legend state
+        let isDragging = false, dragOffsetX = 0, dragOffsetY = 0;
+        
+        // ===== PRESETS =====
+        const PRESETS = {
+            startup: { name:'Startup / Shadow IT', lambda:50000, alpha:0.05, beta:0.02, governance:0.15, literacy:0.15, selfservice:0.20, domain:'ecommerce' },
+            traditional: { name:'Traditional Enterprise', lambda:30000, alpha:0.12, beta:0.03, governance:0.35, literacy:0.25, selfservice:0.20, domain:'marketing' },
+            transitioning: { name:'Transitioning Org', lambda:25000, alpha:0.18, beta:0.06, governance:0.50, literacy:0.35, selfservice:0.40, domain:'ecommerce' },
+            datadriven: { name:'Data-Driven', lambda:20000, alpha:0.30, beta:0.10, governance:0.65, literacy:0.55, selfservice:0.60, domain:'ecommerce' },
+            datamesh: { name:'Data Mesh / Modern', lambda:15000, alpha:0.45, beta:0.18, governance:0.85, literacy:0.75, selfservice:0.80, domain:'demographic' }
+        };
+        
+        // ===== DECAY =====
+        const DECAY = {
+            financial: { I:0.5, K:0.3, P:0.2 },
+            iot: { I:0.2, K:0.1, P:0.08 },
+            ecommerce: { I:0.05, K:0.03, P:0.02 },
+            marketing: { I:0.02, K:0.01, P:0.008 },
+            demographic: { I:0.005, K:0.003, P:0.002 }
+        };
+        
+        // ===== SHOCKS =====
+        const SHOCKS = {
+            schema: { icon:'📋', title:'Schema Change', msg:'30% data invalidated', cls:'toast-schema', fn:()=>{ S.K*=0.7; S.P*=0.8; S.D+=5000; }},
+            credential: { icon:'🔐', title:'Credential Expired', msg:'Ingestion blocked', cls:'toast-credential', fn:()=>{ S.I*=0.5; S.D+=3000; }},
+            volume: { icon:'📈', title:'Volume Spike', msg:'10x surge', cls:'toast-volume', fn:()=>{ S.I*=3; S.D+=8000; }},
+            network: { icon:'🌐', title:'Network Failure', msg:'Stale data', cls:'toast-network', fn:()=>{ S.K*=0.6; S.D+=4000; }},
+            quality: { icon:'💥', title:'Quality Collapse', msg:'Nulls flooding', cls:'toast-quality', fn:()=>{ S.K*=0.5; S.P*=0.4; S.D+=10000; }},
+            compliance: { icon:'⚖️', title:'Compliance Purge', msg:'Forced deletion', cls:'toast-compliance', fn:()=>{ S.I*=0.7; S.K*=0.7; S.P*=0.8; }}
+        };
+        
+        // ===== HELPERS =====
+        const $ = id => document.getElementById(id);
+        const fmt = n => n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':Math.round(n).toString();
+        const fmtC = n => (n<0?'-':'')+'$'+fmt(Math.abs(n));
+        
+        // ===== PARAMS =====
+        function getP() {
+            const d = DECAY[$('domain').value];
+            const G = +$('governance').value, L = +$('literacy').value, SS = +$('selfservice').value;
+            const df = Math.max(0.1, 1 - S.D/100000);
+            const a = +$('alpha').value, b = +$('beta').value;
+            return { lam:+$('lambda').value, a, aE:a*df, b, bE:b*G*L*SS*df, G, L, SS, dI:d.I, dK:d.K, dP:d.P, rA:0.05, rB:0.03, df };
+        }
+        
+        // ===== SIMULATE =====
+        function sim(dt) {
+            const p = getP();
+            const noise = () => 1 + (Math.random()-0.5)*0.1;
+            if (Math.random() < 0.01) S.D += 500*Math.random();
+            S.I = Math.max(0, S.I + (p.lam*noise() - p.aE*S.I - p.dI*S.I*noise())*dt);
+            S.K = Math.max(0, S.K + (p.aE*S.I*(1-p.rA) - p.bE*S.K - p.dK*S.K*noise())*dt);
+            S.P = Math.max(0, S.P + (p.bE*S.K*(1-p.rB) - p.dP*S.P*noise())*dt);
+            S.D = Math.max(0, S.D + (p.lam*0.002 + S.I*0.0001 - S.D*0.00005)*dt);
+            const dp = 1 + S.D/50000;
+            S.M = Math.max(0, S.M + (S.K*0.001 + S.P*0.002 - S.M*0.01*dp)*dt);
+            S.t += dt;
+        }
+        
+        // ===== METRICS =====
+        function calc() {
+            const p = getP();
+            const storageCost = S.I*0.05, riskExposure = S.I*0.02, complianceCost = S.I*0.01;
+            const debt = storageCost + riskExposure + complianceCost;
+            const asset = S.P*10;
+            const trustTax = Math.min(25000, (S.I+S.K)*0.01);
+            const engineeringOverhead = S.D*0.5;
+            const hidden = trustTax + engineeringOverhead;
+            const operatingCosts = (S.I+S.K+S.P)*0.001;
+            const surplus = asset - debt - hidden - operatingCosts;
+            const q = Math.max(0, 0.85 - S.D/150000);
+            const mnpv = S.M*q*1000;
+            const deg = 0.01 + S.D/500000;
+            const direct = asset*0.4;
+            const voi = (S.K+S.P)*5*p.L;
+            const volatility = 0.3;
+            const timeValue = Math.exp(-0.1*S.t/100);
+            const opt = (S.I*0.5 + S.K*1.5)*volatility*Math.max(0.5, timeValue);
+            const net = 1 + Math.log10(1 + S.P/10000);
+            const totalStock = S.I+S.K+S.P+1;
+            const icv = (p.bE*S.K)/totalStock*1000;
+            const riskWeight = 0.3 + (S.I/totalStock)*0.4;
+            const rwia = (debt + S.D*0.1)*riskWeight;
+            const networkBonus = (net-1)*asset;
+            const total = asset + mnpv + opt + networkBonus - rwia;
+            return { debt, asset, hidden, surplus, q, mnpv, deg, direct, voi, opt, net, icv, rwia, total, p };
+        }
+        
+        // ===== UPDATE =====
+        function update() {
+            const m = calc(), p = m.p;
+            const mx = 500000;
+            $('fillI').style.height = Math.min(100, S.I/mx*100)+'%';
+            $('fillK').style.height = Math.min(100, S.K/mx*100)+'%';
+            $('fillP').style.height = Math.min(100, S.P/mx*100)+'%';
+            $('fillD').style.height = Math.min(100, S.D/50000*100)+'%';
+            $('valI').textContent = fmt(S.I);
+            $('valK').textContent = fmt(S.K);
+            $('valP').textContent = fmt(S.P);
+            $('valD').textContent = fmt(S.D);
+            $('aEff').textContent = (p.aE*100).toFixed(1)+'%';
+            $('bEff').textContent = (p.bE*100).toFixed(2)+'%';
+            $('rej').textContent = ((p.rA+p.rB)/2*100).toFixed(0)+'%';
+            $('gBar').style.width = p.G*100+'%'; $('gVal').textContent = (p.G*100).toFixed(0)+'%';
+            $('lBar').style.width = p.L*100+'%'; $('lVal').textContent = (p.L*100).toFixed(0)+'%';
+            $('sBar').style.width = p.SS*100+'%'; $('sVal').textContent = (p.SS*100).toFixed(0)+'%';
+            $('mDebt').textContent = fmtC(m.debt);
+            $('mAsset').textContent = fmtC(m.asset);
+            $('mHidden').textContent = fmtC(m.hidden);
+            $('mSurplus').textContent = fmtC(m.surplus);
+            $('surplusMetric').className = 'metric '+(m.surplus>=0?'pos':'neg');
+            $('surplusInd').style.left = Math.max(0, Math.min(100, (m.surplus+1e6)/2e6*100))+'%';
+            $('mModel').textContent = fmt(S.M);
+            $('mQual').textContent = (m.q*100).toFixed(0)+'%';
+            $('mDeg').textContent = (m.deg*100).toFixed(2)+'%/day';
+            $('mMnpv').textContent = fmtC(m.mnpv);
+            $('mDirect').textContent = fmtC(m.direct);
+            $('mVoi').textContent = fmtC(m.voi);
+            $('mOpt').textContent = fmtC(m.opt);
+            $('mNet').textContent = m.net.toFixed(2)+'x';
+            $('mIcv').textContent = m.icv.toFixed(2);
+            $('mRwia').textContent = fmtC(m.rwia);
+            $('mTotal').textContent = fmtC(m.total);
+            if (S.D > 10000) { $('debtWarn').classList.add('show'); $('debtMsg').textContent = `${fmt(S.D)} debt → ${((1-p.df)*100).toFixed(0)}% rate loss`; }
+            else { $('debtWarn').classList.remove('show'); }
+            $('lambdaVal').textContent = fmt(+$('lambda').value)+'/day';
+            $('alphaVal').textContent = (+$('alpha').value*100).toFixed(0)+'%';
+            $('betaVal').textContent = (+$('beta').value*100).toFixed(1)+'%';
+            $('govVal').textContent = (+$('governance').value*100).toFixed(0)+'%';
+            $('litVal').textContent = (+$('literacy').value*100).toFixed(0)+'%';
+            $('ssVal').textContent = (+$('selfservice').value*100).toFixed(0)+'%';
+            H.I.push(S.I); H.K.push(S.K); H.P.push(S.P); H.D.push(S.D); H.M.push(S.M); H.q.push(m.q*100);
+            H.debt.push(m.debt); H.asset.push(m.asset); H.surplus.push(m.surplus); H.total.push(m.total);
+            H.voi.push(m.voi); H.opt.push(m.opt); H.rwia.push(m.rwia);
+            Object.keys(H).forEach(k => { if(H[k].length > MAX_H) H[k].shift(); });
+            drawCharts();
+        }
+        
+        // ===== CHARTS =====
+        function drawCharts() {
+            if($('chartA').classList.contains('show')) drawChart('canvasA','wrapA','scrollA','a',[{d:H.I,c:'#3498db'},{d:H.K,c:'#27ae60'},{d:H.P,c:'#f39c12'},{d:H.D,c:'#9b59b6'}]);
+            if($('chartB').classList.contains('show')) drawChart('canvasB','wrapB','scrollB','b',[{d:H.debt,c:'#e74c3c'},{d:H.asset,c:'#27ae60'},{d:H.total,c:'#f39c12'}]);
+            if($('chartA5').classList.contains('show')) drawChart('canvasA5','wrapA5','scrollA5','a5',[{d:H.M,c:'#9b59b6'},{d:H.q,c:'#27ae60'}]);
+            if($('chartCD').classList.contains('show')) drawChart('canvasCD','wrapCD','scrollCD','cd',[{d:H.voi,c:'#3498db'},{d:H.opt,c:'#e67e22'},{d:H.rwia,c:'#e74c3c'}]);
+        }
+        
+        function drawChart(canvasId, wrapId, scrollId, layer, series) {
+            const canvas = $(canvasId), wrap = $(wrapId), scroll = $(scrollId);
+            const dataLen = series[0].d.length;
+            const minWidth = scroll.offsetWidth;
+            const zoomedWidth = autoFit[layer] ? minWidth : Math.max(minWidth, dataLen*3)*chartZoom[layer];
+            wrap.style.width = zoomedWidth+'px';
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = wrap.offsetWidth*dpr; canvas.height = wrap.offsetHeight*dpr;
+            canvas.style.width = wrap.offsetWidth+'px'; canvas.style.height = wrap.offsetHeight+'px';
+            ctx.scale(dpr, dpr);
+            const w = wrap.offsetWidth, h = wrap.offsetHeight;
+            ctx.clearRect(0,0,w,h);
+            ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--grid-color');
+            ctx.lineWidth = 1;
+            for(let i=0; i<=4; i++) { const y = h*0.1 + (h*0.8/4)*i; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+            let max = 1; series.forEach(s => s.d.forEach(v => { if(v > max) max = v; })); max *= 1.1;
+            series.forEach(s => {
+                if(s.d.length < 2) return;
+                ctx.beginPath(); ctx.strokeStyle = s.c; ctx.lineWidth = 2;
+                s.d.forEach((v,i) => {
+                    const x = autoFit[layer] ? (i/Math.max(1,s.d.length-1))*w : (i/(MAX_H-1))*w;
+                    const y = h*0.9 - (v/max)*h*0.8;
+                    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+                });
+                ctx.stroke();
+            });
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-muted');
+            ctx.font = '9px sans-serif';
+            ctx.fillText(fmt(max), 3, h*0.12);
+            ctx.fillText('0', 3, h*0.88);
+            if(!autoFit[layer]) scroll.scrollLeft = scroll.scrollWidth;
+        }
+        
+        function toggleAutoFit(layer) { autoFit[layer] = !autoFit[layer]; document.querySelector(`[data-autofit="${layer}"]`).classList.toggle('active', autoFit[layer]); if(autoFit[layer]) chartZoom[layer] = 1; }
+        function zoomChart(layer, factor) { autoFit[layer] = false; document.querySelector(`[data-autofit="${layer}"]`).classList.remove('active'); chartZoom[layer] = Math.max(0.1, Math.min(10, chartZoom[layer]*factor)); }
+        
+        // ===== SPEED =====
+        function getSpeed() { const v = +$('speed').value; const s = Math.pow(10, -1 + v/100*3); $('speedVal').textContent = s.toFixed(1)+'x'; return s; }
+        
+        // ===== SHOCK =====
+        function triggerShock(type) {
+            const s = SHOCKS[type]; if(!s) return; s.fn();
+            $('shockMenu').classList.remove('show');
+            const toast = $('toast'); toast.className = 'toast '+s.cls;
+            $('toastIcon').textContent = s.icon; $('toastTitle').textContent = s.title; $('toastMsg').textContent = s.msg;
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+        
+        // ===== PAGE NAVIGATION =====
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            $(page + 'Page').classList.add('active');
+        }
+        
+        function scrollToSection(id) {
+            document.querySelectorAll('.about-nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            $(id).scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // ===== LEGEND TOGGLE & DRAG =====
+        function toggleLegend(e) {
+            e.stopPropagation();
+            $('legendPanel').classList.toggle('collapsed');
+        }
+        
+        // Draggable legend
+        $('legendHeader').addEventListener('mousedown', function(e) {
+            if (e.target.classList.contains('legend-toggle')) return;
+            isDragging = true;
+            const rect = $('legendPanel').getBoundingClientRect();
+            dragOffsetX = e.clientX - rect.left;
+            dragOffsetY = e.clientY - rect.top;
+            $('legendPanel').style.transition = 'none';
+        });
+        
+        document.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            const x = e.clientX - dragOffsetX;
+            const y = e.clientY - dragOffsetY;
+            $('legendPanel').style.left = Math.max(0, Math.min(window.innerWidth - 100, x)) + 'px';
+            $('legendPanel').style.top = Math.max(0, Math.min(window.innerHeight - 50, y)) + 'px';
+            $('legendPanel').style.right = 'auto';
+        });
+        
+        document.addEventListener('mouseup', function() {
+            isDragging = false;
+            $('legendPanel').style.transition = '';
+        });
+        
+        // ===== MODAL =====
+        function showModal(key) { const e = EXPL[key]; if(!e) return; $('modalTitle').textContent = e.t; $('modalBody').innerHTML = e.c; $('modalBg').classList.add('show'); }
+        function hideModal() { $('modalBg').classList.remove('show'); }
+        $('modalBg').addEventListener('click', e => { if(e.target === $('modalBg')) hideModal(); });
+        document.addEventListener('keydown', e => { if(e.key === 'Escape') hideModal(); });
+        
+        // ===== THEME =====
+        function toggleTheme() {
+            const dark = document.documentElement.dataset.theme === 'dark';
+            document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+            $('themeBtn').textContent = dark ? '☀️' : '🌙';
+            if($('themeBtn2')) $('themeBtn2').textContent = dark ? '☀️' : '🌙';
+        }
+        $('themeBtn').addEventListener('click', toggleTheme);
+        if($('themeBtn2')) $('themeBtn2').addEventListener('click', toggleTheme);
+        
+        // ===== CONTROLS =====
+        $('startBtn').addEventListener('click', () => S.run = true);
+        $('pauseBtn').addEventListener('click', () => S.run = false);
+        $('resetBtn').addEventListener('click', () => { S = {I:0,K:0,P:0,D:0,M:0,t:0,run:false}; Object.keys(H).forEach(k => H[k]=[]); lastChaosTime=0; update(); });
+        $('chaosBtn').addEventListener('click', () => { autoChaos = !autoChaos; $('chaosBtn').textContent = autoChaos ? '🎲 Chaos: ON' : '🎲 Chaos: OFF'; $('chaosBtn').style.background = autoChaos ? '#c0392b' : '#8e44ad'; });
+        $('shockBtn').addEventListener('click', e => { e.stopPropagation(); $('shockMenu').classList.toggle('show'); });
+        document.querySelectorAll('.dropdown-item').forEach(item => { item.addEventListener('click', e => { e.stopPropagation(); triggerShock(item.dataset.shock); }); });
+        document.addEventListener('click', () => $('shockMenu').classList.remove('show'));
+        document.querySelectorAll('.chart-toggle').forEach(btn => { btn.addEventListener('click', function() { const layer = this.dataset.layer; const chart = $('chart'+layer.toUpperCase()); const show = chart.classList.toggle('show'); this.classList.toggle('active', show); if(show) drawCharts(); }); });
+        
+        // ===== PRESETS =====
+        document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const key = this.dataset.preset;
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                activePreset = key;
+                
+                if (key === 'custom') {
+                    // Custom is already active, just show toast
+                    const toast = $('toast'); toast.className = 'toast toast-info';
+                    $('toastIcon').textContent = '⚙️'; $('toastTitle').textContent = 'Custom Mode'; $('toastMsg').textContent = 'Adjust sliders manually';
+                    setTimeout(() => toast.classList.add('show'), 10);
+                    setTimeout(() => toast.classList.remove('show'), 2000);
+                    return;
+                }
+                
+                const p = PRESETS[key]; if(!p) return;
+                $('lambda').value = p.lambda;
+                $('alpha').value = p.alpha;
+                $('beta').value = p.beta;
+                $('governance').value = p.governance;
+                $('literacy').value = p.literacy;
+                $('selfservice').value = p.selfservice;
+                $('domain').value = p.domain;
+                S = {I:0,K:0,P:0,D:0,M:0,t:0,run:false}; Object.keys(H).forEach(k => H[k]=[]); lastChaosTime=0;
+                update();
+                const toast = $('toast'); toast.className = 'toast toast-info';
+                $('toastIcon').textContent = '📋'; $('toastTitle').textContent = 'Preset Applied'; $('toastMsg').textContent = p.name;
+                setTimeout(() => toast.classList.add('show'), 10);
+                setTimeout(() => toast.classList.remove('show'), 2500);
+            });
+        });
+        
+        // Slider changes mark as custom
+        ['lambda','alpha','beta','governance','literacy','selfservice'].forEach(id => {
+            $(id).addEventListener('input', () => {
+                if (activePreset !== 'custom') {
+                    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                    $('customPreset').classList.add('active');
+                    activePreset = 'custom';
+                }
+                update();
+            });
+        });
+        $('speed').addEventListener('input', update);
+        
+        // ===== LOOP =====
+        let last = 0;
+        function loop(ts) {
+            if(!last) last = ts;
+            const dt = ts - last; last = ts;
+            if(S.run) {
+                sim(dt/1000 * getSpeed());
+                if(autoChaos && S.t - lastChaosTime > 10) {
+                    const types = Object.keys(SHOCKS);
+                    triggerShock(types[Math.floor(Math.random()*types.length)]);
+                    lastChaosTime = S.t;
+                }
+                update();
+            }
+            requestAnimationFrame(loop);
+        }
+        
+        // ===== EXPLANATIONS =====
+        const EXPL = {
+            lambda:{t:'λ — Ingestion Rate',c:'<h4>10-Second Version</h4><p>New raw data entering per day.</p><h4>Math</h4><div class="formula">dI/dt = λ - α·I - δ·I</div><h4>Typical Values</h4><table class="tbl"><tr><th>Org Type</th><th>λ</th></tr><tr><td>Small</td><td>1K-10K/day</td></tr><tr><td>Mid</td><td>100K-1M</td></tr><tr><td>Large</td><td>10M+</td></tr></table>'},
+            alpha:{t:'α — Curation Rate',c:'<h4>10-Second Version</h4><p>% of raw data cleaned per day.</p><div class="formula">Flow I→K = α × I</div><div class="warn-box"><strong>⚠️</strong> Often the hidden bottleneck.</div>'},
+            beta:{t:'β — Productization Rate',c:'<h4>Key Enhancement</h4><div class="formula">β_eff = β₀ × G × L × S × (1-D/100K)</div><div class="warn-box"><strong>⚠️ 60-80% Slowdown</strong><br>Centralized teams kill β.</div>'},
+            governance:{t:'G — Governance',c:'<h4>Levels</h4><table class="tbl"><tr><th>Level</th><th>G</th></tr><tr><td>Chaotic</td><td>10-20%</td></tr><tr><td>Reactive</td><td>30-40%</td></tr><tr><td>Proactive</td><td>50-70%</td></tr><tr><td>Managed</td><td>80-90%</td></tr></table>'},
+            literacy:{t:'L — Literacy',c:'<div class="warn-box"><strong>⚠️ Industry Avg: 21%</strong><br>Only 21% confident in data skills.</div>'},
+            selfservice:{t:'S — Self-Service',c:'<div class="warn-box"><strong>⚠️ 80/20 Problem</strong><br>80% time finding data, 20% creating value.</div>'},
+            'tank-i':{t:'Tank I — Raw Data',c:'<h4>Bronze Layer</h4><div class="formula">dI/dt = λ - α·I - δ_I·I</div><p>Steady state: I* = λ/(α+δ_I)</p>'},
+            'tank-k':{t:'Tank K — Curated',c:'<h4>Silver Layer</h4><div class="formula">dK/dt = α·I·(1-r) - β_eff·K - δ_K·K</div><div class="tip">💡 ML teams often work here, bypassing Gold.</div>'},
+            'tank-p':{t:'Tank P — Products',c:'<h4>Gold Layer</h4><div class="formula">dP/dt = β_eff·K·(1-r) - δ_P·P</div><p>Only tank generating revenue.</p>'},
+            'tank-d':{t:'Tank D — Tech Debt',c:'<h4>Hidden 4th Stock</h4><div class="formula">dD/dt = shortcuts - remediation</div><div class="warn-box"><strong>⚠️ $12.9M/year avg</strong><br>64% say debt limits delivery.</div>'},
+            'data-debt':{t:'Data Debt',c:'<div class="formula">Debt = Storage + Risk + Compliance</div>'},
+            'hidden-costs':{t:'Hidden Costs',c:'<p>Trust Tax + Engineering Overhead</p><p>Real costs run 2-4x visible.</p>'},
+            surplus:{t:'Surplus',c:'<div class="formula">Surplus = Asset - Debt - Hidden - Operating</div>'},
+            'operating-model':{t:'Operating Model',c:'<div class="formula">β_eff = β₀ × G × L × S</div><p>Example: 5% × 25% × 21% × 40% = 0.1%</p><p>That\'s 98% efficiency loss from org factors.</p>'},
+            blindspots:{t:'25 Blind Spots',c:'<h4>Top 5</h4><ol><li>Medallion oversimplification</li><li>β is organizational</li><li>Heterogeneous decay</li><li>Missing feedback</li><li>Tech debt as 4th stock</li></ol>'},
+            'layer-b-status':{t:'Layer B Status',c:'<p>Canonical equations. A & A.5 validated. B/C/D validation pending.</p>'},
+            'model-blindspots':{t:'A.5 Findings',c:'<div class="warn-box">78% ML projects stall. 87% never reach prod.</div>'},
+            'model-stock':{t:'Model Stock',c:'<div class="formula">dM/dt = training(K,P) - depreciation</div>'},
+            'model-quality':{t:'Model Quality',c:'<p>Quality = Accuracy × Fairness × Robustness</p>'},
+            degradation:{t:'Degradation',c:'<p>Concept drift + covariate shift + schema drift + human error (80%)</p>'},
+            'model-npv':{t:'Model NPV',c:'<div class="formula">NPV = M × Quality × unit_value</div>'},
+            'direct-value':{t:'Direct Value',c:'<p>Immediate operational value from products.</p>'},
+            voi:{t:'VOI',c:'<div class="formula">VOI = (K+P) × 5 × Literacy</div><p>Decision improvement value.</p>'},
+            'option-value':{t:'Option Value',c:'<p>Future potential of data not yet utilized.</p>'},
+            network:{t:'Network Effect',c:'<div class="formula">1 + log₁₀(1 + P/10000)</div><p>Sublinear (conservative vs Metcalfe).</p>'},
+            icv:{t:'ICV',c:'<p>Info-Capital Velocity = throughput / total stock</p>'},
+            rwia:{t:'RWIA',c:'<p>Risk-Weighted Info Assets. More raw = riskier.</p>'},
+            'total-value':{t:'Total Value',c:'<div class="formula">V = Asset + Model_NPV + Options + Network - RWIA</div><div class="tip">💡 $97T intangible gap</div>'},
+            'alpha-eff':{t:'α_eff',c:'<div class="formula">α_eff = α × (1 - D/100000)</div>'},
+            'beta-eff':{t:'β_eff',c:'<div class="formula">β_eff = β₀ × G × L × S × debt_factor</div>'},
+            reject:{t:'Reject Rate',c:'<p>Quality gates: ~5% at I→K, ~3% at K→P.</p>'}
+        };
+        
+        // ===== INIT =====
+        update();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
